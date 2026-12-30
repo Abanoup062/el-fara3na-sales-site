@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="الفراعنة سيلز">
+  <rect width="64" height="64" rx="14" fill="#0F2440"/>
+  <path d="M32 15 L49 45 H15 Z" fill="none" stroke="#C6A15B" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M32 27 L40.5 42 H23.5 Z" fill="#C6A15B" fill-opacity="0.92"/>
+  <line x1="12" y1="49" x2="52" y2="49" stroke="#C6A15B" stroke-width="2.2" stroke-linecap="round"/>
+</svg>
