@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة التحكم — الفراعنة سيلز</title>
+<style>
+  :root{--navy:#0B1D30;--gold:#B08D4F;--gold-ink:#8A6A32;--cream:#F7F3EA;--line:#E3DACA;--ink:#152A42;--muted:#6C7A8A;--red:#B3261E;--green:#1E7A46}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
+  header{background:var(--navy);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:5}
+  header b{font-size:1rem}
+  header small{display:block;font-size:.7rem;letter-spacing:.08em;color:#B9C4D0}
+  main{max-width:680px;margin:0 auto;padding:16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+  h1{font-size:1.15rem;margin:0 0 4px}
+  h2{font-size:1rem;margin:0 0 10px}
+  p.sub{color:var(--muted);font-size:.85rem;margin:0 0 14px}
+  label{display:block;font-size:.82rem;font-weight:700;margin:12px 0 5px}
+  input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+  textarea{min-height:88px;resize:vertical}
+  button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:13px 16px;cursor:pointer;background:var(--navy);color:#fff}
+  button.gold{background:var(--gold);color:#20180A}
+  button.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+  button.danger{background:#fff;color:var(--red);border:1px solid #E7C4C1}
+  button:disabled{opacity:.5}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row>*{flex:1 1 140px}
+  .msg{margin:12px 0 0;padding:11px 13px;border-radius:10px;font-size:.86rem;display:none}
+  .msg.ok{display:block;background:#E8F3EC;color:var(--green);border:1px solid #BFDDCB}
+  .msg.err{display:block;background:#FBEAE8;color:var(--red);border:1px solid #EBC7C3}
+  .unit{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  .unit:last-child{border-bottom:0}
+  .unit b{font-size:.95rem}
+  .unit small{display:block;color:var(--muted);font-size:.78rem}
+  .pill{font-size:.72rem;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
+  .pill.on{background:#E8F3EC;color:var(--green)}
+  .pill.off{background:#F3EFE6;color:var(--gold-ink)}
+  .search{margin-bottom:8px}
+  .list{max-height:52vh;overflow:auto}
+  .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .thumb{position:relative;width:74px;height:74px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#EFE9DD}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb button{position:absolute;top:2px;left:2px;width:22px;height:22px;padding:0;border-radius:6px;background:rgba(11,29,48,.82);font-size:12px;line-height:1}
+  .thumb .main-tag{position:absolute;bottom:0;right:0;left:0;background:rgba(176,141,79,.92);color:#20180A;font-size:10px;text-align:center;padding:1px 0}
+  .hint{font-size:.76rem;color:var(--muted);margin:6px 0 0}
+  .hidden{display:none!important}
+  .sticky-actions{position:sticky;bottom:0;background:linear-gradient(to top,var(--cream) 60%,rgba(247,243,234,0));padding:12px 0}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px;margin-inline-start:6px}
+  @keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <b>لوحة التحكم</b>
+    <small>EL FARA3NA SALES</small>
+  </div>
+  <div>
+    <button class="ghost hidden" id="logoutBtn" type="button" style="padding:9px 12px">خروج</button>
+  </div>
+</header>
+
+<main>
+  <!-- login -->
+  <section class="card" id="loginCard">
+    <h1>دخول</h1>
+    <p class="sub">الإيميل والباسورد بتوعك بس. مفيش حد تاني يقدر يعدّل.</p>
+    <form id="loginForm">
+      <label for="email">الإيميل</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="pass">الباسورد</label>
+      <input id="pass" type="password" autocomplete="current-password" required>
+      <div class="sticky-actions">
+        <button class="gold" type="submit" style="width:100%">دخول</button>
+      </div>
+      <div class="msg" id="loginMsg"></div>
+    </form>
+  </section>
+
+  <!-- app -->
+  <section id="appCard" class="hidden">
+    <div class="card">
+      <div class="row">
+        <button class="gold" type="button" id="newBtn">+ وحدة جديدة</button>
+        <button class="ghost" type="button" id="seedBtn">استيراد الوحدات من الملف</button>
+      </div>
+      <div class="msg" id="listMsg"></div>
+      <label for="q" style="margin-top:14px">دوّر بكود الوحدة أو المشروع</label>
+      <input class="search" id="q" placeholder="MP-101">
+      <div class="list" id="unitList"></div>
+      <p class="hint" id="countHint"></p>
+    </div>
+
+    <!-- editor -->
+    <div class="card hidden" id="editCard">
+      <h2 id="editTitle">تعديل الوحدة</h2>
+      <p class="sub" id="editSub"></p>
+      <form id="editForm">
+        <div class="row">
+          <div>
+            <label for="fCode">كود الوحدة</label>
+            <input id="fCode" required>
+          </div>
+          <div>
+            <label for="fProject">المشروع</label>
+            <select id="fProject"></select>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="fPrice">السعر (جنيه)</label>
+            <input id="fPrice" type="number" inputmode="numeric" min="0" step="1000">
+          </div>
+          <div>
+            <label for="fArea">المساحة (م²)</label>
+            <input id="fArea" type="number" inputmode="decimal" min="0" step="0.5">
+          </div>
+          <div>
+            <label for="fRooms">عدد الغرف</label>
+            <input id="fRooms" type="number" inputmode="numeric" min="0" step="1">
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="fTypeAr">النوع (عربي)</label>
+            <input id="fTypeAr" placeholder="شقة 3 غرف">
+          </div>
+          <div>
+            <label for="fTypeEn">النوع (إنجليزي)</label>
+            <input id="fTypeEn" placeholder="3-bedroom flat" dir="ltr">
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="fFloor">الدور</label>
+            <input id="fFloor" placeholder="الدور الأول">
+          </div>
+          <div>
+            <label for="fStatus">الحالة</label>
+            <select id="fStatus">
+              <option value="ready">معروضة على الموقع</option>
+              <option value="offplan">تحت الإنشاء</option>
+              <option value="sold">مباعة — تشيلها من الموقع</option>
+            </select>
+          </div>
+        </div>
+        <label for="fDescAr">الوصف (عربي)</label>
+        <textarea id="fDescAr"></textarea>
+        <label for="fDescEn">الوصف (إنجليزي)</label>
+        <textarea id="fDescEn" dir="ltr"></textarea>
+
+        <label>الصور</label>
+        <p class="hint">أول صورة هي اللي بتظهر في الكارت. دوس على الصورة عشان تخليها الأولى.</p>
+        <div class="thumbs" id="thumbs"></div>
+        <input type="file" id="photoInput" accept="image/*" class="hidden">
+        <button class="ghost" type="button" id="addPhotoBtn" style="margin-top:10px">+ إضافة صورة من الموبايل</button>
+        <div class="msg" id="photoMsg"></div>
+
+        <div class="sticky-actions row">
+          <button class="gold" type="submit" id="saveBtn">حفظ</button>
+          <button class="ghost" type="button" id="cancelBtn">رجوع</button>
+        </div>
+        <div class="msg" id="saveMsg"></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var SB = {
+    url: 'https://byrlziebyfuqnofunnrs.supabase.co',
+    key: 'sb_publishable_MeYISMus_jBd-Bu0FnIX0w_PrBr9ASR'
+  };
+  var SESSION_KEY = 'ef.admin.session';
+  var session = null;
+  try { session = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { session = null; }
+
+  var $ = function (s) { return document.querySelector(s); };
+  var units = [];            // rows from DB: {code, project, price, status, data}
+  var projects = [];         // from data/units.json (ids + names)
+  var current = null;        // row being edited (clone)
+  var isNew = false;
+
+  function msg(el, text, ok) {
+    el.className = 'msg ' + (ok ? 'ok' : 'err');
+    el.textContent = text;
+    el.style.display = 'block';
+    if (ok) setTimeout(function () { el.style.display = 'none'; }, 4000);
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function money(n) { return n == null || n === '' ? '—' : new Intl.NumberFormat('en-US').format(n); }
+
+  function headers(extra) {
+    var h = { apikey: SB.key, Authorization: 'Bearer ' + (session ? session.access_token : SB.key) };
+    return Object.assign(h, extra || {});
+  }
+  function api(path, opts) {
+    opts = opts || {};
+    opts.headers = headers(opts.headers);
+    return fetch(SB.url + path, opts).then(function (r) {
+      if (r.status === 401) { logout(); throw new Error('الجلسة خلصت، سجّل دخول تاني'); }
+      if (!r.ok) return r.text().then(function (tx) { throw new Error(r.status + ' ' + tx.slice(0, 160)); });
+      var ct = r.headers.get('content-type') || '';
+      return ct.indexOf('json') >= 0 ? r.json() : r.text();
+    });
+  }
+
+  /* ---------------------------------------------------------------- auth */
+  function login(email, pass) {
+    return fetch(SB.url + '/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      headers: { apikey: SB.key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, password: pass })
+    }).then(function (r) {
+      return r.json().then(function (j) {
+        if (!r.ok) throw new Error(j.error_description || j.msg || j.message || ('خطأ ' + r.status));
+        return j;
+      });
+    }).then(function (j) {
+      session = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000 };
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      return session;
+    });
+  }
+  function logout() {
+    session = null;
+    sessionStorage.removeItem(SESSION_KEY);
+    $('#appCard').classList.add('hidden');
+    $('#loginCard').classList.remove('hidden');
+    $('#logoutBtn').classList.add('hidden');
+  }
+
+  /* ------------------------------------------------------------- loading */
+  function loadProjects() {
+    return fetch('data/units.json', { cache: 'no-cache' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        projects = (d.projects || []).map(function (p) { return { id: p.id, name: p.name_en || p.name_ar }; });
+        window.__jsonData = d;
+        var sel = $('#fProject');
+        sel.innerHTML = '<option value="">— بدون مشروع (وحدة مستقلة) —</option>' +
+          projects.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>'; }).join('');
+      })
+      .catch(function () { projects = []; });
+  }
+
+  function loadUnits() {
+    return api('/rest/v1/units?select=code,project,price,status,data&order=code.asc')
+      .then(function (rows) { units = rows || []; paintList(); })
+      .catch(function (e) { msg($('#listMsg'), 'مش قادر أقرأ الوحدات: ' + e.message, false); });
+  }
+
+  function paintList() {
+    var q = ($('#q').value || '').trim().toLowerCase();
+    var list = units.filter(function (u) {
+      if (!q) return true;
+      var nm = (u.code + ' ' + (u.project || '') + ' ' + ((u.data && u.data.type_ar) || '')).toLowerCase();
+      return nm.indexOf(q) >= 0;
+    });
+    $('#unitList').innerHTML = list.map(function (u) {
+      var d = u.data || {};
+      var sold = u.status === 'sold';
+      return '<div class="unit" data-code="' + esc(u.code) + '">' +
+        '<div><b dir="ltr">' + esc(u.code) + '</b><small>' + esc(d.type_ar || '') + ' · ' + money(u.price) + ' ج.م</small></div>' +
+        '<span class="pill ' + (sold ? 'off' : 'on') + '">' + (sold ? 'مباعة' : 'معروضة') + '</span>' +
+      '</div>';
+    }).join('') || '<p class="hint">مفيش وحدات لسه. استخدم «استيراد الوحدات من الملف» أول مرة.</p>';
+    $('#countHint').textContent = units.length + ' وحدة في الداتابيز · ' + list.length + ' ظاهرة في البحث';
+    Array.prototype.forEach.call(document.querySelectorAll('.unit'), function (el) {
+      el.addEventListener('click', function () { openEditor(el.getAttribute('data-code')); });
+    });
+  }
+
+  /* -------------------------------------------------------------- editor */
+  function openEditor(code) {
+    isNew = !code;
+    var row = units.filter(function (u) { return u.code === code; })[0];
+    current = row ? JSON.parse(JSON.stringify(row)) : { code: '', project: '', price: null, status: 'ready', data: { images: [] } };
+    if (!current.data) current.data = { images: [] };
+    if (!current.data.images) current.data.images = [];
+
+    $('#editTitle').textContent = isNew ? 'وحدة جديدة' : ('تعديل ' + current.code);
+    $('#editSub').textContent = isNew ? 'اكتب الكود والسعر والمساحة، والباقي لو موجود.' : 'عدّل اللي عايزه واحفظ.';
+    $('#fCode').value = current.code || '';
+    $('#fCode').readOnly = !isNew;
+    $('#fProject').value = current.project || '';
+    $('#fPrice').value = current.price == null ? '' : current.price;
+    $('#fArea').value = current.data.area_sqm == null ? '' : current.data.area_sqm;
+    $('#fRooms').value = current.data.rooms == null ? '' : current.data.rooms;
+    $('#fTypeAr').value = current.data.type_ar || '';
+    $('#fTypeEn').value = current.data.type_en || '';
+    var fl0 = current.data.floor_label;
+    $('#fFloor').value = (fl0 && typeof fl0 === 'object') ? (fl0.ar || fl0.en || '') : (fl0 || current.data.floor || '');
+    $('#fStatus').value = current.status === 'sold' ? 'sold' : (current.status === 'offplan' ? 'offplan' : 'ready');
+    $('#fDescAr').value = (current.data.description && current.data.description.ar) || '';
+    $('#fDescEn').value = (current.data.description && current.data.description.en) || '';
+    paintThumbs();
+    $('#editCard').classList.remove('hidden');
+    $('#saveMsg').style.display = 'none';
+    $('#editCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function paintThumbs() {
+    var imgs = (current.data.images || []);
+    $('#thumbs').innerHTML = imgs.map(function (src, i) {
+      return '<div class="thumb"><img src="' + esc(src) + '" alt="">' +
+        '<button type="button" data-del="' + i + '" title="امسح">✕</button>' +
+        (i === 0 ? '<span class="main-tag">الأساسية</span>' : '') + '</div>';
+    }).join('') || '<p class="hint">مفيش صور.</p>';
+    Array.prototype.forEach.call(document.querySelectorAll('#thumbs [data-del]'), function (b) {
+      b.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var i = +b.getAttribute('data-del');
+        current.data.images.splice(i, 1);
+        if (current.data.image_alts) current.data.image_alts.splice(i, 1);
+        if (current.data.images_wh) current.data.images_wh.splice(i, 1);
+        paintThumbs();
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#thumbs .thumb img'), function (img, i) {
+      img.addEventListener('click', function () {
+        if (i === 0) return;
+        moveToFront(i);
+        paintThumbs();
+      });
+    });
+  }
+  function moveToFront(i) {
+    ['images', 'image_alts', 'images_wh'].forEach(function (k) {
+      var a = current.data[k];
+      if (Array.isArray(a) && a.length > i) { a.unshift(a.splice(i, 1)[0]); }
+    });
+  }
+
+  function uploadPhoto(file) {
+    var ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+    var path = (current.code || 'new') + '-' + Date.now() + '.' + ext;
+    $('#photoMsg').className = 'msg ok'; $('#photoMsg').textContent = 'بيرفع الصورة…'; $('#photoMsg').style.display = 'block';
+    return fetch(SB.url + '/storage/v1/object/unit-photos/' + encodeURIComponent(path), {
+      method: 'POST',
+      headers: { apikey: SB.key, Authorization: 'Bearer ' + session.access_token, 'Content-Type': file.type || 'image/jpeg', 'x-upsert': 'true' },
+      body: file
+    }).then(function (r) {
+      if (!r.ok) return r.text().then(function (t) { throw new Error(t.slice(0, 160)); });
+      var url = SB.url + '/storage/v1/object/public/unit-photos/' + encodeURIComponent(path);
+      current.data.images.push(url);
+      paintThumbs();
+      msg($('#photoMsg'), 'الصورة اترفعت. متنساش تدوس حفظ.', true);
+    }).catch(function (e) { msg($('#photoMsg'), 'الرفع فشل: ' + e.message, false); });
+  }
+
+  function save() {
+    var code = ($('#fCode').value || '').trim().toUpperCase();
+    if (!code) { msg($('#saveMsg'), 'اكتب كود الوحدة', false); return; }
+    var d = current.data;
+    d.area_sqm = $('#fArea').value === '' ? null : Number($('#fArea').value);
+    d.rooms = $('#fRooms').value === '' ? null : Number($('#fRooms').value);
+    d.type_ar = $('#fTypeAr').value.trim();
+    d.type_en = $('#fTypeEn').value.trim();
+    var fl = $('#fFloor').value.trim();
+    if (fl) { var oldFl = d.floor_label && typeof d.floor_label === 'object' ? d.floor_label.en : ''; d.floor_label = { ar: fl, en: oldFl || fl }; }
+    if (!d.description) d.description = {};
+    d.description.ar = $('#fDescAr').value.trim();
+    d.description.en = $('#fDescEn').value.trim();
+    d.code = code;
+    d.price = $('#fPrice').value === '' ? null : Number($('#fPrice').value);
+    d.status = $('#fStatus').value;
+    if ($('#fProject').value) d.project = $('#fProject').value;
+    var body = {
+      code: code,
+      project: $('#fProject').value || null,
+      price: $('#fPrice').value === '' ? null : Number($('#fPrice').value),
+      status: $('#fStatus').value,
+      data: d,
+      updated_at: new Date().toISOString()
+    };
+    var btn = $('#saveBtn'); btn.disabled = true;
+    var req = isNew
+      ? api('/rest/v1/units', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(body) })
+      : api('/rest/v1/units?code=eq.' + encodeURIComponent(current.code), { method: 'PATCH', headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(body) });
+    req.then(function () {
+      msg($('#saveMsg'), 'اتحفظ. التغيير ظاهر على الموقع على طول.', true);
+      $('#editCard').classList.add('hidden');
+      return loadUnits();
+    }).catch(function (e) {
+      msg($('#saveMsg'), 'الحفظ فشل: ' + e.message, false);
+    }).then(function () { btn.disabled = false; });
+  }
+
+  /* --------------------------------------------------------------- seed */
+  function seed() {
+    var d = window.__jsonData;
+    if (!d || !d.units) { msg($('#listMsg'), 'ملف الوحدات مش متحمّل', false); return; }
+    var rows = d.units.map(function (u) {
+      return { code: u.code, project: u.project || null, price: u.price == null ? null : u.price, status: u.status || 'ready', data: u, updated_at: new Date().toISOString() };
+    });
+    if (!confirm('هيتم رفع ' + rows.length + ' وحدة للداتابيز. الوحدات اللي بنفس الكود هتتحدث. تمام؟')) return;
+    msg($('#listMsg'), 'بيرفع…', true);
+    api('/rest/v1/units?on_conflict=code', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify(rows)
+    }).then(function () {
+      msg($('#listMsg'), 'تم رفع ' + rows.length + ' وحدة.', true);
+      return loadUnits();
+    }).catch(function (e) { msg($('#listMsg'), 'الرفع فشل: ' + e.message, false); });
+  }
+
+  /* ------------------------------------------------------------- wiring */
+  $('#loginForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var btn = ev.target.querySelector('button');
+    btn.disabled = true;
+    login($('#email').value.trim(), $('#pass').value)
+      .then(function () { start(); })
+      .catch(function (e) { msg($('#loginMsg'), e.message, false); })
+      .then(function () { btn.disabled = false; });
+  });
+  $('#logoutBtn').addEventListener('click', logout);
+  $('#q').addEventListener('input', paintList);
+  $('#newBtn').addEventListener('click', function () { openEditor(null); });
+  $('#seedBtn').addEventListener('click', seed);
+  $('#cancelBtn').addEventListener('click', function () { $('#editCard').classList.add('hidden'); });
+  $('#addPhotoBtn').addEventListener('click', function () { $('#photoInput').click(); });
+  $('#photoInput').addEventListener('change', function (ev) {
+    var f = ev.target.files && ev.target.files[0];
+    if (f) uploadPhoto(f);
+    ev.target.value = '';
+  });
+  $('#editForm').addEventListener('submit', function (ev) { ev.preventDefault(); save(); });
+
+  function start() {
+    $('#loginCard').classList.add('hidden');
+    $('#appCard').classList.remove('hidden');
+    $('#logoutBtn').classList.remove('hidden');
+    loadProjects().then(loadUnits);
+  }
+  if (session && session.access_token) start(); else logout();
+})();
+</script>
+</body>
+</html>
